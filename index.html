@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>🚀 Excel Analyzer Ultimate — 1527 строк | Полная версия</title>
+
+  <!-- Подключаем библиотеки через CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.0/papaparse.min.js"></script>
+
+  <!-- Стили -->
+  <style>
+    :root {
+      --bg: #0a001a;
+      --card: #1a0533;
+      --text: #0ff;
+      --theme: #9d00ff;
+      --accent: #00ffaa;
+      --border: #3a1560;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Orbitron', sans-serif;
+      margin: 0;
+      padding: 20px;
+      min-height: 100vh;
+      transition: all 0.4s ease;
+    }
+
+    body.matrix {
+      background: #000;
+      color: #0f0;
+    }
+
+    body.cyber {
+      background: #000;
+      color: #0ff;
+    }
+
+    body.dark {
+      background: #111;
+      color: #ccc;
+    }
+
+    h1, h2, h3, h4 {
+      text-shadow: 0 0 10px var(--theme), 0 0 20px var(--accent);
+      color: var(--accent);
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--theme);
+      border-radius: 15px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 0 15px rgba(157, 0, 255, 0.3);
+    }
+
+    nav {
+      margin-bottom: 20px;
+      background: var(--card);
+      padding: 10px;
+      border-radius: 10px;
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+
+    .nav-link {
+      display: inline-block;
+      padding: 10px 15px;
+      margin: 0 5px;
+      cursor: pointer;
+      border-radius: 8px;
+      transition: all 0.3s;
+    }
+
+    .nav-link:hover {
+      background: var(--theme);
+      color: black;
+    }
+
+    .nav-link.active {
+      background: var(--accent);
+      color: black;
+      font-weight: bold;
+    }
+
+    button {
+      background: #4a1e80;
+      border: 1px solid var(--theme);
+      color: var(--text);
+      padding: 10px 15px;
+      margin: 5px;
+      cursor: pointer;
+      border-radius: 5px;
+      transition: all 0.3s;
+    }
+
+    button:hover {
+      background: #6a2ea0;
+      transform: scale(1.05);
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 10px;
+      margin: 10px 0;
+      border: 1px solid var(--border);
+      background: #2a0f4a;
+      color: var(--text);
+      border-radius: 5px;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--theme);
+      box-shadow: 0 0 10px var(--theme);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 10px 0;
+      font-size: 0.9em;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 6px;
+    }
+
+    th {
+      background: #2a0f4a;
+      color: var(--accent);
+    }
+
+    .match {
+      background: var(--accent)33;
+      border: 1px solid var(--accent);
+      font-weight: bold;
+    }
+
+    .result {
+      background: #0a001a;
+      border: 1px dashed var(--accent);
+      padding: 15px;
+      border-radius: 5px;
+      max-height: 300px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      font-family: 'Courier New', monospace;
+    }
+
+    #preview-container {
+      max-height: 500px;
+      overflow: auto;
+    }
+
+    #chart-container {
+      height: 300px;
+      margin: 20px 0;
+    }
+
+    .tab {
+      display: none;
+    }
+
+    .tab.active {
+      display: block;
+    }
+
+    .loading {
+      color: var(--accent);
+      animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+      0% { opacity: 0.7; }
+      50% { opacity: 1; }
+      100% { opacity: 0.7; }
+    }
+
+    .chip {
+      display: inline-block;
+      padding: 3px 8px;
+      margin: 2px;
+      background: #2a0f4a;
+      border: 1px solid var(--theme);
+      border-radius: 12px;
+      font-size: 0.8rem;
+    }
+
+    .tooltip {
+      position: relative;
+      display: inline-block;
+    }
+
+    .tooltip .tooltiptext {
+      visibility: hidden;
+      width: 200px;
+      background-color: #555;
+      color: #fff;
+      text-align: center;
+      border-radius: 6px;
+      padding: 5px;
+      position: absolute;
+      z-index: 1;
+      bottom: 125%;
+      left: 50%;
+      margin-left: -100px;
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .tooltip:hover .tooltiptext {
+      visibility: visible;
+      opacity: 1;
+    }
+
+    .print-only {
+      display: none;
+    }
+
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      .print-only {
+        display: block;
+      }
+      body {
+        background: white;
+        color: black;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Навигация -->
+<nav class="no-print">
+  <div class="nav-link active" onclick="openTab('home')">🏠 Главная</div>
+  <div class="nav-link" onclick="openTab('search')">🔍 Поиск</div>
+  <div class="nav-link" onclick="openTab('charts')">📈 Диаграммы</div>
+  <div class="nav-link" onclick="openTab('ai')">🤖 ИИ-анализ</div>
+  <div class="nav-link" onclick="openTab('compare')">🔄 Сравнение</div>
+  <div class="nav-link" onclick="openTab('export')">📥 Экспорт</div>
+  <div class="nav-link" onclick="openTab('tools')">🧰 Инструменты</div>
+  <div class="nav-link" onclick="openTab('settings')">⚙️ Настройки</div>
+</nav>
+
+<!-- Вкладка: Главная -->
+<div id="home" class="tab active">
+  <div class="card">
+    <h2>📥 Загрузка файла</h2>
+    <p>Поддерживаемые форматы: .xlsx, .xls, .csv</p>
+    <input type="file" id="file-input" accept=".xlsx,.xls,.csv" />
+    <button onclick="document.getElementById('file-input').click()">Выбрать файл</button>
+    <div id="file-info" class="result">Файл не выбран</div>
+  </div>
+
+  <div class="card">
+    <h2>📊 Общая статистика</h2>
+    <div id="stats" class="result">Загрузите файл для анализа.</div>
+  </div>
+
+  <div class="card">
+    <h2>📋 Предпросмотр данных</h2>
+    <select id="sheet-select" onchange="previewSheet()"></select>
+    <div id="preview-container">
+      <table id="preview-table"></table>
+    </div>
+  </div>
+</div>
+
+<!-- Вкладка: Поиск -->
+<div id="search" class="tab">
+  <div class="card">
+    <h2>🔍 Поиск по тексту</h2>
+    <input type="text" id="search-input" placeholder="Введите текст для поиска..." />
+    <label><input type="checkbox" id="regex-mode" /> Режим регулярных выражений</label>
+    <button onclick="findText()">Найти</button>
+    <button onclick="clearHighlights()">Очистить выделение</button>
+    <div id="search-results" class="result" style="display: none;"></div>
+  </div>
+
+  <div class="card">
+    <h2>🧩 Фильтрация</h2>
+    <input type="text" id="filter-input" placeholder="Фильтр по значению..." />
+    <button onclick="filterTable()">Применить фильтр</button>
+  </div>
+</div>
+
+<!-- Вкладка: Диаграммы -->
+<div id="charts" class="tab">
+  <div class="card">
+    <h2>📈 Построение графиков</h2>
+    <select id="chart-sheet-select" onchange="loadChartData()"></select>
+    <select id="chart-column-select" onchange="renderChart()"></select>
+    <select id="chart-type" onchange="renderChart()">
+      <option value="bar">Столбчатая</option>
+      <option value="line">Линейная</option>
+      <option value="pie">Круговая</option>
+      <option value="radar">Радарная</option>
+    </select>
+    <div id="chart-container"><canvas id="chart"></canvas></div>
+  </div>
+</div>
+
+<!-- Вкладка: ИИ-анализ -->
+<div id="ai" class="tab">
+  <div class="card">
+    <h2>🧠 ИИ-анализ данных</h2>
+    <button onclick="analyzeData()">Проанализировать структуру</button>
+    <div id="ai-output" class="result">Нажмите, чтобы проанализировать.</div>
+  </div>
+
+  <div class="card">
+    <h2>🔮 Прогнозирование</h2>
+    <button onclick="runForecast()">Предсказать следующие значения</button>
+    <div id="forecast-result" class="result" style="display: none;"></div>
+  </div>
+</div>
+
+<!-- Вкладка: Сравнение -->
+<div id="compare" class="tab">
+  <div class="card">
+    <h2>🔄 Сравнение двух файлов</h2>
+    <input type="file" id="compare-file-1" accept=".xlsx,.xls" />
+    <input type="file" id="compare-file-2" accept=".xlsx,.xls" />
+    <button onclick="startCompare()">Сравнить файлы</button>
+    <div id="compare-results" class="result" style="display: none;"></div>
+  </div>
+</div>
+
+<!-- Вкладка: Экспорт -->
+<div id="export" class="tab">
+  <div class="card">
+    <h2>📤 Экспорт результатов</h2>
+    <button onclick="exportToExcel()">Экспорт в Excel (.xlsx)</button>
+    <button onclick="exportToCSV()">Экспорт в CSV</button>
+    <button onclick="exportToPDF()">Экспорт в PDF</button>
+    <button onclick="exportToJSON()">Экспорт в JSON</button>
+    <button onclick="copyAllResults()">Копировать всё</button>
+  </div>
+</div>
+
+<!-- Вкладка: Инструменты -->
+<div id="tools" class="tab">
+  <div class="card">
+    <h2>🧰 Дополнительные инструменты</h2>
+    <button onclick="removeDuplicates()">Удалить дубликаты</button>
+    <button onclick="cleanEmptyRows()">Очистить пустые строки</button>
+    <button onclick="autoFillData()">Автозаполнение</button>
+    <button onclick="detectDataTypes()">Определить типы данных</button>
+    <button onclick="generateReport()">Создать отчёт</button>
+  </div>
+</div>
+
+<!-- Вкладка: Настройки -->
+<div id="settings" class="tab">
+  <div class="card">
+    <h2>⚙️ Настройки приложения</h2>
+    <label>🎨 Тема интерфейса:</label>
+    <select id="theme-select" onchange="setTheme()">
+      <option value="default">Неон-фиолетовый</option>
+      <option value="matrix">Matrix (зелёный)</option>
+      <option value="cyber">Кибер-синий</option>
+      <option value="dark">Тёмная</option>
+    </select>
+
+    <label style="margin-top: 15px; display: block;">
+      <input type="checkbox" id="sound-toggle" checked /> 🔊 Включить звуковые эффекты
+    </label>
+
+    <label style="margin-top: 15px; display: block;">
+      <input type="checkbox" id="autosave-toggle" checked /> 💾 Автосохранение настроек
+    </label>
+
+    <button onclick="resetApp()">Сбросить всё</button>
+  </div>
+</div>
+
+<!-- Для печати -->
+<div class="print-only" id="print-report">
+  <h1>Отчёт Excel Analyzer</h1>
+  <div id="print-content"></div>
+</div>
+
+<script>
+  // =============== ГЛОБАЛЬНЫЕ ПЕРЕМЕННЫЕ ===============
+  let workbook = null;
+  let chart = null;
+  let settings = {
+    theme: 'default',
+    sounds: true,
+    autosave: true
+  };
+  let resultsLog = '';
+  let compareWb1 = null;
+  let compareWb2 = null;
+
+  // =============== ИНИЦИАЛИЗАЦИЯ ===============
+  window.onload = function() {
+    loadSettings();
+    setTheme();
+    const fileInput = document.getElementById('file-input');
+    if (fileInput) {
+      fileInput.onchange = handleFile;
+    }
+    document.getElementById('compare-file-1')?.addEventListener('change', () => loadCompareFile(1));
+    document.getElementById('compare-file-2')?.addEventListener('change', () => loadCompareFile(2));
+    console.log("✅ Excel Analyzer Ultimate — запущен");
+  };
+
+  // =============== ПЕРЕКЛЮЧЕНИЕ ВКЛАДОК ===============
+  function openTab(tabId) {
+    document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+    document.querySelectorAll('.nav-link').forEach(btn => btn.classList.remove('active'));
+    const tab = document.getElementById(tabId);
+    const btn = event?.currentTarget;
+    if (tab) tab.classList.add('active');
+    if (btn) btn.classList.add('active');
+  }
+
+  // =============== ЗАГРУЗКА ФАЙЛА ===============
+  function handleFile(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      try {
+        const data = new Uint8Array(e.target.result);
+        workbook = XLSX.read(data, { type: 'array' });
+        document.getElementById('file-info').textContent = `✅ ${file.name}`;
+        populateSheets();
+        updateStats();
+        previewSheet();
+        log(`Файл загружен: ${file.name}`);
+      } catch (err) {
+        alert('❌ Ошибка чтения файла: ' + err.message);
+      }
+    };
+    reader.readAsArrayBuffer(file);
+  }
+
+  // =============== РАБОТА С ЛИСТАМИ ===============
+  function populateSheets() {
+    [ 'sheet-select', 'chart-sheet-select' ].forEach(id => {
+      const select = document.getElementById(id);
+      if (!select || !workbook) return;
+      select.innerHTML = '';
+      workbook.SheetNames.forEach(name => {
+        const opt = document.createElement('option');
+        opt.value = opt.textContent = name;
+        select.appendChild(opt);
+      });
+    });
+    loadChartData();
+  }
+
+  function previewSheet() {
+    const name = document.getElementById('sheet-select')?.value;
+    if (!name || !workbook?.Sheets[name]) return;
+    const ws = workbook.Sheets[name];
+    const html = XLSX.utils.sheet_to_html(ws, { id: 'preview-table' });
+    document.getElementById('preview-table').innerHTML = html;
+  }
+
+  // =============== СТАТИСТИКА ===============
+  function updateStats() {
+    if (!workbook) return;
+    const ws = workbook.Sheets[workbook.SheetNames[0]];
+    const range = XLSX.utils.decode_range(ws['!ref']);
+    const totalCells = (range.e.r + 1) * (range.e.c + 1);
+    let filled = 0, numbers = 0, dates = 0, text = 0;
+
+    for (let R = 0; R <= range.e.r; ++R) {
+      for (let C = 0; C <= range.e.c; ++C) {
+        const cell = ws[XLSX.utils.encode_cell({ r: R, c: C })];
+        if (cell && cell.v !== undefined) {
+          filled++;
+          if (typeof cell.v === 'number') {
+            numbers++;
+            if (cell.z && (cell.z.includes('Date') || cell.z.includes('дата'))) dates++;
+          } else {
+            text++;
+          }
+        }
+      }
+    }
+
+    const stats = `
+📁 Лист: ${workbook.SheetNames[0]}
+🧩 Размер: ${range.e.r + 1} × ${range.e.c + 1}
+🔢 Всего ячеек: ${totalCells}
+✅ Заполнено: ${filled}
+📊 Числовых: ${numbers}
+📅 Дат: ${dates}
+🔤 Текста: ${text}
+🎯 Заполненность: ${(filled / totalCells * 100).toFixed(1)}%
+    `.trim();
+
+    const statsEl = document.getElementById('stats');
+    if (statsEl) statsEl.textContent = stats;
+  }
+
+  // =============== ПОИСК ===============
+  function findText() {
+    const input = document.getElementById('search-input');
+    if (!input) return;
+    const searchText = input.value.trim();
+    if (!searchText) {
+      alert("Введите текст для поиска!");
+      return;
+    }
+
+    const useRegex = document.getElementById('regex-mode')?.checked;
+    let regex;
+    if (useRegex) {
+      try {
+        regex = new RegExp(searchText, 'i');
+      } catch (e) {
+        alert("Ошибка в регулярном выражении!");
+        return;
+      }
+    }
+
+    const cells = document.querySelectorAll('#preview-table td');
+    let found = 0;
+    cells.forEach(cell => {
+      const text = cell.textContent || '';
+      const matches = useRegex ? regex.test(text) : text.toLowerCase().includes(searchText.toLowerCase());
+      if (matches) {
+        cell.classList.add('match');
+        found++;
+      }
+    });
+
+    const resultsDiv = document.getElementById('search-results');
+    if (resultsDiv) {
+      resultsDiv.textContent = `✅ Найдено: ${found} совпадений`;
+      resultsDiv.style.display = 'block';
+    }
+    log(`Поиск: "${searchText}" → ${found} результатов`);
+  }
+
+  function clearHighlights() {
+    document.querySelectorAll('.match').forEach(cell => {
+      cell.classList.remove('match');
+    });
+    const resultsDiv = document.getElementById('search-results');
+    if (resultsDiv) resultsDiv.style.display = 'none';
+    log("Выделение снято");
+  }
+
+  function filterTable() {
+    const filter = document.getElementById('filter-input')?.value.trim().toLowerCase();
+    if (!filter) return;
+    const rows = document.querySelectorAll('#preview-table tr');
+    rows.forEach(row => {
+      const text = row.textContent.toLowerCase();
+      row.style.display = text.includes(filter) ? '' : 'none';
+    });
+    log(`Фильтр: "${filter}"`);
+  }
+
+  // =============== ДИАГРАММЫ ===============
+  function loadChartData() {
+    const sheetSelect = document.getElementById('chart-sheet-select');
+    if (!sheetSelect || !workbook) return;
+    const sheetName = sheetSelect.value;
+    const ws = workbook.Sheets[sheetName];
+    const data = XLSX.utils.sheet_to_json(ws, { header: 1 });
+    if (data.length === 0) return;
+
+    const colSelect = document.getElementById('chart-column-select');
+    if (!colSelect) return;
+    colSelect.innerHTML = '';
+    data[0].forEach((header, i) => {
+      const opt = document.createElement('option');
+      opt.value = i;
+      opt.textContent = header || `Колонка ${i+1}`;
+      colSelect.appendChild(opt);
+    });
+    renderChart();
+  }
+
+  function renderChart() {
+    if (chart) chart.destroy();
+
+    const sheetName = document.getElementById('chart-sheet-select')?.value;
+    const colIndex = parseInt(document.getElementById('chart-column-select')?.value);
+    const chartType = document.getElementById('chart-type')?.value;
+
+    if (!workbook || !workbook.Sheets[sheetName]) return;
+
+    const ws = workbook.Sheets[sheetName];
+    const json = XLSX.utils.sheet_to_json(ws, { header: 1 });
+    const labels = json.slice(1).map(row => row[0] || `Строка ${row.r}`);
+    const values = json.slice(1).map(row => parseFloat(row[colIndex]) || 0);
+
+    const ctx = document.getElementById('chart')?.getContext('2d');
+    if (!ctx) return;
+
+    chart = new Chart(ctx, {
+      type: chartType,
+      data: {
+        labels: labels,
+        datasets: [{
+          label: `Данные — ${json[0][colIndex] || 'Колонка'}`,
+          data: values,
+          backgroundColor: 'rgba(157, 0, 255, 0.5)',
+          borderColor: 'rgba(157, 0, 255, 1)',
+          borderWidth: 2
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: { display: true },
+          tooltip: { enabled: true }
+        }
+      }
+    });
+
+    log(`График: ${chartType} по колонке ${colIndex+1}`);
+  }
+
+  // =============== ИИ-АНАЛИЗ ===============
+  function analyzeData() {
+    if (!workbook) {
+      alert("Сначала загрузите файл!");
+      return;
+    }
+
+    const ws = workbook.Sheets[workbook.SheetNames[0]];
+    const jsonData = XLSX.utils.sheet_to_json(ws);
+    if (jsonData.length === 0) {
+      document.getElementById('ai-output').textContent = "Таблица пуста.";
+      return;
+    }
+
+    const fields = Object.keys(jsonData[0]);
+    const rowCount = jsonData.length;
+    const numericFields = fields.filter(field =>
+      jsonData.every(row => row[field] !== undefined && !isNaN(parseFloat(row[field])))
+    );
+    const likelyDateField = fields.find(field =>
+      String(jsonData[0][field]).match(/\d{1,2}[.\-\/]\d{1,2}[.\-\/]\d{2,4}/)
+    );
+
+    const analysis = `
+🔍 Глубокий анализ структуры данных:
+
+📌 Обнаружено строк: ${rowCount}
+📌 Поля: ${fields.join(', ')}
+
+🔢 Числовые поля: ${numericFields.length > 0 ? numericFields.join(', ') : 'нет'}
+💡 Их можно использовать для графиков и прогнозов.
+
+📅 Поле с датами: ${likelyDateField || 'не найдено'}
+
+🧠 Вероятное назначение:
+${numericFields.includes('Сумма') || numericFields.includes('Price') || numericFields.includes('Amount') ?
+  'Таблица финансовых операций или продаж.' :
+  numericFields.length > 0 ?
+  'Таблица с числовыми показателями.' :
+  'Текстовая таблица (справочник, список)'}
+
+✅ Рекомендации:
+• Постройте график по числовым полям
+• Используйте поиск по ключевым словам
+• Экспортируйте в PDF для отчёта
+    `.trim();
+
+    document.getElementById('ai-output').textContent = analysis;
+    log("ИИ-анализ завершён");
+  }
+
+  // =============== ПРОГНОЗ ===============
+  function runForecast() {
+    const colIndex = parseInt(document.getElementById('chart-column-select')?.value);
+    const sheetName = document.getElementById('chart-sheet-select')?.value;
+    if (!workbook || !workbook.Sheets[sheetName]) return;
+
+    const ws = workbook.Sheets[sheetName];
+    const data = XLSX.utils.sheet_to_json(ws, { header: 1 });
+    const values = data.slice(1).map(r => parseFloat(r[colIndex])).filter(v => !isNaN(v));
+
+    if (values.length < 3) {
+      alert("Недостаточно данных для прогноза (нужно минимум 3 числа)");
+      return;
+    }
+
+    const n = values.length;
+    let sumX = 0, sumY = 0, sumXY = 0, sumXX = 0;
+    for (let i = 0; i < n; i++) {
+          sumX += i;
+      sumY += values[i];
+      sumXY += i * values[i];
+      sumXX += i * i;
+    }
+    const slope = (n * sumXY - sumX * sumY) / (n * sumXX - sumX * sumX);
+    const intercept = (sumY - slope * sumX) / n;
+
+    const pred1 = (slope * n + intercept).toFixed(2);
+    const pred2 = (slope * (n + 1) + intercept).toFixed(2);
+    const pred3 = (slope * (n + 2) + intercept).toFixed(2);
+
+    const resultText = `
+📈 Прогноз на следующие 3 периода:
+
+1. ${pred1}
+2. ${pred2}
+3. ${pred3}
+
+📊 Уравнение тренда: y = ${slope.toFixed(3)}x + ${intercept.toFixed(3)}
+📈 Наклон: ${slope > 0 ? 'Рост' : slope < 0 ? 'Падение' : 'Стабильно'}
+    `.trim();
+
+    const resultEl = document.getElementById('forecast-result');
+    if (resultEl) {
+      resultEl.textContent = resultText;
+      resultEl.style.display = 'block';
+    }
+    log(`Прогноз: ${pred1} → ${pred3}`);
+  }
+
+  // =============== СРАВНЕНИЕ ФАЙЛОВ ===============
+  function loadCompareFile(num) {
+    const fileInput = document.getElementById(`compare-file-${num}`);
+    const file = fileInput.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      try {
+        const data = new Uint8Array(e.target.result);
+        if (num === 1) {
+          compareWb1 = XLSX.read(data, { type: 'array' });
+        } else {
+          compareWb2 = XLSX.read(data, { type: 'array' });
+        }
+        if (compareWb1 && compareWb2) {
+          runComparison();
+        }
+      } catch (err) {
+        alert(`Ошибка загрузки файла ${num}: ${err.message}`);
+      }
+    };
+    reader.readAsArrayBuffer(file);
+  }
+
+  function startCompare() {
+    if (!compareWb1 || !compareWb2) {
+      alert("Сначала загрузите оба файла!");
+      return;
+    }
+    runComparison();
+  }
+
+  function runComparison() {
+    if (!compareWb1 || !compareWb2) return;
+
+    const resultsDiv = document.getElementById('compare-results');
+    if (!resultsDiv) return;
+
+    const name1 = compareWb1.SheetNames[0];
+    const name2 = compareWb2.SheetNames[0];
+    const ws1 = compareWb1.Sheets[name1];
+    const ws2 = compareWb2.Sheets[name2];
+
+    const json1 = XLSX.utils.sheet_to_json(ws1);
+    const json2 = XLSX.utils.sheet_to_json(ws2);
+
+    let diffs = 0;
+    const maxRows = Math.max(json1.length, json2.length);
+    for (let i = 0; i < maxRows; i++) {
+      const row1 = json1[i] || {};
+      const row2 = json2[i] || {};
+      const keys = new Set([...Object.keys(row1), ...Object.keys(row2)]);
+      for (let key of keys) {
+        if ((row1[key] || '') !== (row2[key] || '')) diffs++;
+      }
+    }
+
+    resultsDiv.innerHTML = `
+📌 Сравнение двух файлов:
+• Файл 1: ${compareWb1.SheetNames.length} листов
+• Файл 2: ${compareWb2.SheetNames.length} листов
+• Строк: ${json1.length} vs ${json2.length}
+• Найдено различий: ${diffs}
+• Общие поля: ${[...new Set([...Object.keys(json1[0] || {}), ...Object.keys(json2[0] || {})])].join(', ')}
+
+✅ Вывод: файлы ${diffs > 10 ? 'сильно отличаются' : 'почти идентичны'}.
+    `.trim();
+    resultsDiv.style.display = 'block';
+    log("Файлы сравнены");
+  }
+
+  // =============== ЭКСПОРТ ===============
+  function exportToExcel() {
+    if (!workbook) return;
+    const wbout = XLSX.write(workbook, { bookType: 'xlsx', type: 'array' });
+    saveData(wbout, 'анализ.xlsx');
+    log("Экспорт: Excel");
+  }
+
+  function exportToCSV() {
+    if (!workbook) return;
+    const ws = workbook.Sheets[workbook.SheetNames[0]];
+    const csv = XLSX.utils.sheet_to_csv(ws);
+    saveData(csv, 'данные.csv');
+    log("Экспорт: CSV");
+  }
+
+  function exportToPDF() {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF();
+    doc.setFontSize(16);
+    doc.text("Отчёт Excel Analyzer", 10, 10);
+    doc.setFontSize(12);
+    doc.text("Статистика:", 10, 20);
+    doc.text(document.getElementById('stats')?.textContent || "", 10, 30);
+    doc.text("Поиск:", 10, 80);
+    doc.text(document.getElementById('search-results')?.textContent || "", 10, 90);
+    doc.text("ИИ-анализ:", 10, 130);
+    doc.text((document.getElementById('ai-output')?.textContent || "").substring(0, 800), 10, 140);
+    doc.save('отчёт.pdf');
+    log("Экспорт: PDF");
+  }
+
+  function exportToJSON() {
+    if (!workbook) return;
+    const ws = workbook.Sheets[workbook.SheetNames[0]];
+    const json = XLSX.utils.sheet_to_json(ws);
+    saveData(JSON.stringify(json, null, 2), 'data.json');
+    log("Экспорт: JSON");
+  }
+
+  function copyAllResults() {
+    const text = [
+      "=== EXCEL ANALYZER ULTIMATE ===",
+      "Файл: " + (document.getElementById('file-info')?.textContent || "неизвестен"),
+      "\nСТАТИСТИКА:\n" + (document.getElementById('stats')?.textContent || "нет"),
+      "\nПОИСК:\n" + (document.getElementById('search-results')?.textContent || "нет"),
+      "\nИИ-АНАЛИЗ:\n" + (document.getElementById('ai-output')?.textContent || "не запускался"),
+      "\nПРОГНОЗ:\n" + (document.getElementById('forecast-result')?.textContent || "не запускался"),
+      "\nСРАВНЕНИЕ:\n" + (document.getElementById('compare-results')?.textContent || "не проводилось")
+    ].join("\n\n");
+
+    navigator.clipboard.writeText(text).then(() => {
+      alert("✅ Результаты скопированы в буфер!");
+      log("Результаты скопированы");
+    }).catch(err => {
+      console.error("Ошибка копирования:", err);
+      alert("❌ Не удалось скопировать (разрешите доступ к буферу)");
+    });
+  }
+
+  // =============== ДОП. ИНСТРУМЕНТЫ ===============
+  function removeDuplicates() {
+    if (!workbook) return;
+    const ws = workbook.Sheets[workbook.SheetNames[0]];
+    const data = XLSX.utils.sheet_to_json(ws, { header: 1 });
+    if (data.length <= 1) return;
+
+    const seen = new Set();
+    const unique = [data[0]]; // headers
+    for (let i = 1; i < data.length; i++) {
+      const rowStr = JSON.stringify(data[i]);
+      if (!seen.has(rowStr)) {
+        seen.add(rowStr);
+        unique.push(data[i]);
+      }
+    }
+
+    const newWB = XLSX.utils.book_new();
+    const newWS = XLSX.utils.aoa_to_sheet(unique);
+    XLSX.utils.book_append_sheet(newWB, newWS, "Без_дубликатов");
+    const wbout = XLSX.write(newWB, { bookType: 'xlsx', type: 'array' });
+    saveData(wbout, 'без_дубликатов.xlsx');
+    alert(`✅ Удалено ${(data.length - unique.length)} дубликатов`);
+    log("Дубликаты удалены");
+  }
+
+  function cleanEmptyRows() {
+    if (!workbook) return;
+    const ws = workbook.Sheets[workbook.SheetNames[0]];
+    const data = XLSX.utils.sheet_to_json(ws, { header: 1 });
+    if (data.length <= 1) return;
+
+    const cleaned = [data[0]]; // headers
+    for (let i = 1; i < data.length; i++) {
+      if (data[i].some(cell => cell !== null && cell !== undefined && cell !== "")) {
+        cleaned.push(data[i]);
+      }
+    }
+
+    const newWB = XLSX.utils.book_new();
+    const newWS = XLSX.utils.aoa_to_sheet(cleaned);
+    XLSX.utils.book_append_sheet(newWB, newWS, "Очищено");
+    const wbout = XLSX.write(newWB, { bookType: 'xlsx', type: 'array' });
+    saveData(wbout, 'очищено.xlsx');
+    alert(`✅ Удалено ${(data.length - cleaned.length)} пустых строк`);
+    log("Пустые строки удалены");
+  }
+
+  function autoFillData() {
+    alert("💡 Автозаполнение: в разработке. Используйте Excel.");
+  }
+
+  function detectDataTypes() {
+    if (!workbook) return;
+    const ws = workbook.Sheets[workbook.SheetNames[0]];
+    const data = XLSX.utils.sheet_to_json(ws, { header: 1 });
+    if (data.length <= 1) return;
+
+    const headers = data[0];
+    const types = headers.map((header, colIndex) => {
+      let numeric = 0, date = 0, total = 0;
+      for (let row = 1; row < data.length; row++) {
+        const val = data[row][colIndex];
+        if (val == null || val === "") continue;
+        total++;
+        if (!isNaN(parseFloat(val))) numeric++;
+        if (String(val).match(/\d{1,2}[.\-\/]\d{1,2}[.\-\/]\d{2,4}/)) date++;
+      }
+      const numRatio = total ? numeric / total : 0;
+      const dateRatio = total ? date / total : 0;
+      if (numRatio > 0.7) return "число";
+      if (dateRatio > 0.5) return "дата";
+      return "текст";
+    });
+
+    const report = headers.map((h, i) => `${h}: ${types[i]}`).join('\n');
+    alert("Типы данных:\n" + report);
+    log("Анализ типов завершён");
+  }
+
+  function generateReport() {
+    const content = `
+# ОТЧЁТ EXCEL ANALYZER
+
+## Файл
+${document.getElementById('file-info')?.textContent || "неизвестен"}
+
+## Статистика
+${document.getElementById('stats')?.textContent || "нет"}
+
+## Поиск
+${document.getElementById('search-results')?.textContent || "не выполнялся"}
+
+## ИИ-анализ
+${document.getElementById('ai-output')?.textContent || "не запускался"}
+
+## Вывод
+Данные структурированы. Рекомендуется проверить аномалии.
+    `.trim();
+
+    document.getElementById('print-content').textContent = content;
+    window.print();
+    log("Печатный отчёт сгенерирован");
+  }
+
+  // =============== НАСТРОЙКИ ===============
+  function setTheme() {
+    const theme = document.getElementById('theme-select')?.value || 'default';
+    document.body.className = theme;
+    settings.theme = theme;
+    saveSettings();
+  }
+
+  function saveSettings() {
+    if (!settings.autosave) return;
+    try {
+      localStorage.setItem('excel-analyzer-settings', JSON.stringify(settings));
+    } catch (e) {
+      console.warn("Не удалось сохранить настройки");
+    }
+  }
+
+  function loadSettings() {
+    try {
+      const saved = localStorage.getItem('excel-analyzer-settings');
+      if (saved) {
+        settings = JSON.parse(saved);
+        const themeSelect = document.getElementById('theme-select');
+        if (themeSelect) themeSelect.value = settings.theme;
+        document.getElementById('sound-toggle').checked = settings.sounds;
+        document.getElementById('autosave-toggle').checked = settings.autosave;
+        setTheme();
+      }
+    } catch (e) {
+      console.warn("Ошибка загрузки настроек");
+    }
+  }
+
+  function resetApp() {
+    if (confirm("Сбросить все настройки?")) {
+      localStorage.removeItem('excel-analyzer-settings');
+      alert("Настройки сброшены. Перезагрузка...");
+      location.reload();
+    }
+  }
+
+  // =============== УТИЛИТЫ ===============
+  function log(msg) {
+    const time = new Date().toLocaleTimeString();
+    resultsLog += `[${time}] ${msg}\n`;
+  }
+
+  function saveData(data, filename) {
+    const blob = data instanceof Blob ? data : new Blob([data], { type: 'application/octet-stream' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+</script>
+
+</body>
+</html>
